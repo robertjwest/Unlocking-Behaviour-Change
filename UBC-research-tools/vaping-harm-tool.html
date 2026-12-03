@@ -68,38 +68,38 @@ footer p{margin:0 0 4px}
 <h1>Smoking and vaping population harm visualisation tool</h1>
 <p class="q">When do changes in vaping mean less harm?</p>
 <p>Arguments about vaping often turn on judgements that are rarely stated: how harmful vaping is compared with smoking, and who takes it up or gives it up. This tool makes those judgements explicit. You enter your own, and it shows what they imply for harm across the adult population of England, measured in smoking-equivalents (the number of smokers carrying the same total harm).</p>
-<p>There are two versions. Both are free to use and run in your browser.</p>
+<p>There are two versions: a simple one, and one for power users that adds uncertainty and costs to society. Both are free to use and run in your browser.</p>
 </div></header>
 
 <main>
 <section class="band"><div class="wrap">
 <h2>Choose a version</h2>
 <div class="cards">
-  <article class="card new">
-    <a class="shot" href="vaping-harm-tool-v3.html" tabindex="-1" aria-hidden="true"><img src="vaping-harm-tool-img/v3.jpg" alt="" width="640" height="756" loading="lazy"></a>
-    <div class="body">
-      <p class="tag">Latest: version 3, December 2026 (draft)</p>
-      <h3>With uncertainty and costs to society</h3>
-      <p>Everything in version 2, plus:</p>
-      <ul>
-        <li>a low and a high value for each judgement, and the <b>probability of a net benefit</b> with a 95% interval</li>
-        <li>Bayesian updating: add counts from a study and the shares update</li>
-        <li>separate scores for cost to the user and cost to society, with the change in cost to society in <b>£ a year</b></li>
-        <li>a ranking of which uncertain inputs matter most</li>
-      </ul>
-      <a class="go" href="vaping-harm-tool-v3.html">Open version 3</a>
-    </div>
-  </article>
   <article class="card">
-    <a class="shot" href="vaping-harm-tool-v2.html" tabindex="-1" aria-hidden="true"><img src="vaping-harm-tool-img/v2.jpg" alt="" width="640" height="756" loading="lazy"></a>
+    <a class="shot" href="vaping-harm-tool-v1.html" tabindex="-1" aria-hidden="true"><img src="vaping-harm-tool-img/v1.jpg" alt="" width="640" height="756" loading="lazy"></a>
     <div class="body">
-      <p class="tag">Version 2, November 2026</p>
+      <p class="tag">Version 1, November 2026</p>
       <h3>Simple version: single best estimates</h3>
       <p>Quicker to use, with one value for each judgement:</p>
       <ul>
         <li>harm scores for smoking, dual use and vaping, weighted across early death, chronic ill health, addiction and cost</li>
         <li>rises in vaping (where new vapers come from) and falls (where people who stop vaping go)</li>
         <li>the <b>break-even share</b> of switching smokers, and how it moves with vaping's harm</li>
+      </ul>
+      <a class="go" href="vaping-harm-tool-v1.html">Open version 1</a>
+    </div>
+  </article>
+  <article class="card">
+    <a class="shot" href="vaping-harm-tool-v2.html" tabindex="-1" aria-hidden="true"><img src="vaping-harm-tool-img/v2.jpg" alt="" width="640" height="756" loading="lazy"></a>
+    <div class="body">
+      <p class="tag">Version 2, December 2026 (draft)</p>
+      <h3>Power-user version: uncertainty and costs to society</h3>
+      <p>Everything in version 1, plus:</p>
+      <ul>
+        <li>a low and a high value for each judgement, and the <b>probability of a net benefit</b> with a 95% interval</li>
+        <li>Bayesian updating: add counts from a study and the shares update</li>
+        <li>separate scores for cost to the user and cost to society, with the change in cost to society in <b>£ a year</b></li>
+        <li>a ranking of which uncertain inputs matter most</li>
       </ul>
       <a class="go" href="vaping-harm-tool-v2.html">Open version 2</a>
     </div>
@@ -115,8 +115,8 @@ footer p{margin:0 0 4px}
   <li><div><b>Score the harms.</b> Smoking is the anchor at 100 on each harm. Score dual use and vaping against it, from 0 to 100, and set weights for how much each harm counts to you.</div></li>
   <li><div><b>Check prevalence.</b> The defaults come from the Smoking Toolkit Study. Update them from <a href="https://smokinginengland.info/">smokinginengland.info</a> if you need the latest figures.</div></li>
   <li><div><b>Set the scenario.</b> Enter a rise or fall in vaping prevalence, in percentage points. For a rise, say where the new vapers come from; for a fall, where the people who stop vaping go.</div></li>
-  <li><div><span class="v3">Version 3 only</span><b>Say how sure you are.</b> Give low and high values for the harm scores and the size of the change, and a prior strength for the shares. If you have study data, enter the counts.</div></li>
-  <li><div><b>Read the results.</b> The large figure is the net change in population harm: negative is a benefit, positive is a harm. The chart shows break-even. Version 3 adds the probability of a net benefit and the change in cost to society in £.</div></li>
+  <li><div><span class="v3">Version 2 only</span><b>Say how sure you are.</b> Give low and high values for the harm scores and the size of the change, and a prior strength for the shares. If you have study data, enter the counts.</div></li>
+  <li><div><b>Read the results.</b> The large figure is the net change in population harm: negative is a benefit, positive is a harm. The chart shows break-even. Version 2 adds the probability of a net benefit and the change in cost to society in £.</div></li>
 </ol>
 <p style="font-size:15px;color:var(--mute)">Your inputs are saved in your browser, so the tool opens as you left it. Results update as you type.</p>
 </div>
@@ -124,6 +124,7 @@ footer p{margin:0 0 4px}
   <h2>Before you use the results</h2>
   <ul>
     <li>It compares steady states. It is not a forecast: deaths and costs follow decades of use.</li>
+    <li>It assumes that the causal links seen in the past will hold in the future, such as how vaping affects quitting and taking up smoking, and how use leads to harm.</li>
     <li>The scores, ranges and presets are judgements. The tool makes them explicit rather than settling them.</li>
     <li>It leaves out harm to others, intensity of use and differences between products.</li>
     <li>It has not been peer reviewed. Comments and suggestions are welcome: please email Robert West at <a href="mailto:robert@unlockingbehaviourchange.com">robert@unlockingbehaviourchange.com</a>.</li>

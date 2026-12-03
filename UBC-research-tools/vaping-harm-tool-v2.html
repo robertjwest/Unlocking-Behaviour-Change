@@ -51,7 +51,7 @@ input[type=range]{width:100%;accent-color:var(--em);min-height:44px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{background:var(--panel)}
-.result{position:sticky;top:12px}
+.result{}
 .verdict{border-radius:10px;padding:18px 20px;margin-bottom:14px;background:var(--emt)}
 .verdict.bad{background:var(--roset)}
 .verdict .big{font-size:clamp(34px,5vw,56px);font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap}
@@ -82,8 +82,28 @@ a{color:var(--ink)}
 .ev ul{padding-left:1.2em;margin:6px 0 0}
 .ev li{margin-bottom:6px}
 .ev p{margin:8px 0 0}
+.unc{border:1px solid var(--rule);border-radius:10px;padding:16px;margin-bottom:14px}
+.unc h3,.panel h3{font-size:16px;font-weight:700;margin:16px 0 4px}
+.unc .kpis{margin:10px 0 12px}
+.unc .kpi b{font-size:24px;white-space:normal}
+.fig.hist{min-height:230px}
+#vprob{font-weight:700}
+.money{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.money b{display:block;font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap}
+.money p{margin:4px 0 0;font-size:15px}
+#mci{color:var(--mute);font-size:14px}
+.pair{display:flex;align-items:center;gap:6px;font-size:15px}
+.pair input{max-width:4.8em}
+.evt td small{display:block;color:var(--mute);font-size:13px}
+.evt td{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.evt td:first-child{text-align:left;font-size:15px}
+.evt td input{max-width:4.6em}
+.post{font-size:14px;margin:4px 0 0;color:var(--mute)}
+.drv{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 3.6em}
+.track.ctr{overflow:visible}
+.track.ctr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}}
-@media(max-width:600px){.kpi b{font-size:22px}.kpi span{font-size:13px}.kpi{padding:10px}.bar{grid-template-columns:6.5em minmax(0,1fr) 4.8em}th,td{padding:4px 2px}}
+@media(max-width:600px){.drv{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 3.4em}.unc .kpi b{font-size:19px}.kpi b{font-size:22px}.kpi span{font-size:13px}.kpi{padding:10px}.bar{grid-template-columns:6.5em minmax(0,1fr) 4.8em}th,td{padding:4px 2px}}
 </style>
 </head>
 <body>
@@ -91,7 +111,7 @@ a{color:var(--ink)}
 <header class="band strip"><div class="wrap">
 <h1>Smoking and vaping population harm visualisation tool</h1>
 <p class="q">When do changes in vaping mean less harm?</p>
-<p>Set your own judgements of the harms of smoking, vaping and dual use. The model estimates the change in population harm when vaping rises or falls: how much of a rise must come from smokers switching, or how few of those who stop vaping can turn to smoking, for there to be a net public health benefit.</p>
+<p>Set your own judgements of the harms of smoking, vaping and dual use. The model estimates the change in population harm when vaping rises or falls: how much of a rise must come from smokers switching, or how few of those who stop vaping can turn to smoking, for there to be a net public health benefit. This power-user version adds uncertainty: give a range for each judgement and, if you have it, evidence from studies, and the tool estimates the probability of a net benefit. It also shows the change in the cost to society in pounds.</p>
 </div></header>
 
 <div class="band" style="padding-bottom:0"><p class="note"><b>Work in progress.</b> This tool has not been peer reviewed. Comments and suggestions are welcome: please email Robert West at <a href="mailto:robert@unlockingbehaviourchange.com">robert@unlockingbehaviourchange.com</a>.</p></div>
@@ -99,9 +119,18 @@ a{color:var(--ink)}
 <section>
   <div class="panel">
     <h2>1. Harm per user</h2>
-    <p class="hint">Score each product on each harm, 0 to 100, with smoking as the anchor at 100. Weights set how much each harm counts.</p>
+    <p class="hint">Score each product on each harm, 0 to 100, with smoking as the anchor at 100. Weights set how much each harm counts. Cost to the user is spending on the products; cost to society is the resources used because of the harm.</p>
     <table><thead><tr><th>Harm</th><th>Weight</th><th>Smoking</th><th>Dual use</th><th>Vaping</th></tr></thead>
     <tbody id="harms"></tbody></table>
+    <div class="row"><label for="C">Cost to society of one smoker<small>£ a year. Used for the £ figure only.</small></label><input type="number" id="C" min="0" step="100"></div>
+    <details class="ev"><summary>What counts as cost to society</summary>
+    <ul>
+      <li><b>In:</b> health and social care, including informal care by family and unmet care need; lost productivity from illness, early death and reduced employment; fires; for vaping, waste from disposables, battery fires and enforcement.</li>
+      <li><b>Out:</b> the health loss itself, which the early death and ill health rows cover. Score those rows for the harm to the person, not its economic consequences, or it is counted twice.</li>
+      <li><b>Out:</b> taxes and benefits, which are transfers rather than costs; lost economic output from spending on tobacco, since the money would be spent elsewhere; and savings on pensions and later care from early deaths.</li>
+      <li>The default of £7,200 is ASH's estimate of £44.8bn a year for England (<a href="https://ash.org.uk/media-centre/news/press-releases/44-8-billion-goes-up-in-smoke-each-year-as-cost-of-smoking-to-society-in-england-revealed">May 2026</a>) divided by about 6.2 million adults who smoke, from the prevalence figures in section 2. The low end, about £3,000, reflects an earlier ASH estimate of £17.3bn for 5.8 million smokers that left out informal and unmet care.</li>
+      <li>There is little costed evidence for vaping. Its cost to society should mostly follow its health harm, plus the specific costs above.</li>
+    </ul></details>
   </div>
   <div class="panel">
     <h2>2. Current prevalence (adults, England)</h2>
@@ -139,6 +168,42 @@ a{color:var(--ink)}
     </div>
   </div>
   <div class="panel">
+    <h2>4. How sure are you about the harms?</h2>
+    <p class="hint">Give a low and a high value for each score. The score in section 1 is treated as the most likely value, and the tool draws from a triangular distribution between low and high. Smoking stays at 100 as the anchor, and the weights stay fixed because they express values, not facts.</p>
+    <table><thead><tr><th>Harm</th><th>Dual low</th><th>Dual high</th><th>Vape low</th><th>Vape high</th></tr></thead>
+    <tbody id="ranges"></tbody></table>
+    <div class="row"><label for="rho">How closely linked is the uncertainty across the four harms?<small>0 = independent, 1 = they move together. If vaping turns out worse for early death, it is probably worse for ill health too.</small></label><input type="number" id="rho" min="0" max="1" step="0.1"></div>
+    <div class="row"><label for="Clo">Cost to society of one smoker: range<small>£ a year</small></label><span class="pair"><input type="number" id="Clo" min="0" step="100" aria-label="Cost per smoker, low"> to <input type="number" id="Chi" min="0" step="100" aria-label="Cost per smoker, high"></span></div>
+  </div>
+  <div class="panel">
+    <h2>5. How sure are you about the scenario, and what does the evidence say?</h2>
+    <p class="hint">Each set of shares has a Bayesian prior centred on your values in section 3. Prior strength says how sure you are, as the number of people you would need to have observed to be that sure. Counts from a study update the prior, and the result uses the updated shares.</p>
+    <div class="row"><label for="dvlo">Size of the change: range<small>Percentage points. The value in section 3 is the most likely.</small></label><span class="pair"><input type="number" id="dvlo" min="-20" max="20" step="0.1" aria-label="Size of change, from"> to <input type="number" id="dvhi" min="-20" max="20" step="0.1" aria-label="Size of change, to"></span></div>
+    <p class="warn" id="dvwarn" hidden></p>
+    <div id="riseEv">
+      <h3>Who the new vapers are</h3>
+      <div class="row"><label for="nMix">Prior strength<small>Equivalent number of new vapers observed</small></label><input type="number" id="nMix" min="0" step="1"></div>
+      <p class="hint" style="margin-top:8px">Evidence (optional): counts of people who took up vaping during the change, not all vapers.</p>
+      <table class="evt"><thead><tr><th>Group</th><th>Your share</th><th>Count</th><th>Updated (95% interval)</th></tr></thead><tbody id="mixrows"></tbody></table>
+      <h3>Ex-smoker vapers who would otherwise still smoke</h3>
+      <p class="hint">Switchers as a share of switchers plus would-have-quit-anyway, from section 3. This is counterfactual, so evidence has to come from trials or natural experiments.</p>
+      <div class="row"><label for="nTh">Prior strength<small>Equivalent number of people</small></label><input type="number" id="nTh" min="0" step="1"></div>
+      <div class="row"><label for="ev_thk">Evidence (optional)<small>Number who would otherwise still smoke, of the total</small></label><span class="pair"><input type="number" id="ev_thk" min="0" step="1" placeholder="–" aria-label="Would otherwise still smoke: count"> of <input type="number" id="ev_thn" min="0" step="1" placeholder="–" aria-label="Would otherwise still smoke: total"></span></div>
+      <p class="post" id="po_th"></p>
+      <h3>Never-smoker vapers who go on to smoke</h3>
+      <div class="row"><label for="nG">Prior strength<small>Equivalent number of people</small></label><input type="number" id="nG" min="0" step="1"></div>
+      <div class="row"><label for="ev_gk">Evidence (optional)<small>Number who went on to smoke, of the total followed up</small></label><span class="pair"><input type="number" id="ev_gk" min="0" step="1" placeholder="–" aria-label="Went on to smoke: count"> of <input type="number" id="ev_gn" min="0" step="1" placeholder="–" aria-label="Went on to smoke: total"></span></div>
+      <p class="post" id="po_g"></p>
+      <p class="warn" id="evwarn" hidden></p>
+    </div>
+    <div id="fallEv" hidden>
+      <h3>Where people who stop vaping go</h3>
+      <div class="row"><label for="nFall">Prior strength<small>Equivalent number of people observed</small></label><input type="number" id="nFall" min="0" step="1"></div>
+      <p class="hint" style="margin-top:8px">Evidence (optional): counts from following up people who stopped vaping.</p>
+      <table class="evt"><thead><tr><th>Group</th><th>Your share</th><th>Count</th><th>Updated (95% interval)</th></tr></thead><tbody id="fallrows"></tbody></table>
+    </div>
+  </div>
+  <div class="panel">
     <h2>Presets</h2>
     <p class="hint">Illustrative starting points, not estimates.</p>
     <div class="presets"><button type="button" data-p="base">Middle view</button><button type="button" data-p="thr">Harm-reduction view</button><button type="button" data-p="sceptic">Sceptical view</button><button type="button" data-p="ban">Disposables ban (England)</button></div>
@@ -146,11 +211,25 @@ a{color:var(--ink)}
 </section>
 
 <section class="result" aria-live="polite">
-  <div class="verdict" id="verdict"><div class="big" id="vbig"></div><p id="vtext"></p></div>
+  <div class="verdict" id="verdict"><div class="big" id="vbig"></div><p id="vtext"></p><p id="vprob"></p></div>
   <div class="kpis">
     <div class="kpi"><b id="kv"></b><span>harm per vaper, % of a smoker</span></div>
     <div class="kpi"><b id="kd"></b><span>harm per dual user, % of a smoker</span></div>
     <div class="kpi"><b id="kb"></b><span id="kbl">break-even share of new vapers who must be switching smokers</span></div>
+  </div>
+  <div class="money"><b id="mbig"></b><p id="mtext"></p><p id="mci"></p></div>
+  <div class="unc">
+    <h2>How certain is this?</h2>
+    <div class="kpis">
+      <div class="kpi"><b id="up"></b><span>probability of net benefit</span></div>
+      <div class="kpi"><b id="uci"></b><span>95% interval, smoking-equivalents</span></div>
+      <div class="kpi"><b id="ube"></b><span id="ubel"></span></div>
+    </div>
+    <div class="fig hist"><svg id="hist" role="img" aria-label="Distribution of the simulated net change in population harm"></svg></div>
+    <p class="cap" id="histcap"></p>
+    <h3>What drives the uncertainty</h3>
+    <p class="hint">Rank correlation between each uncertain input and the net change across the simulations. Positive values push towards harm, negative towards benefit.</p>
+    <div id="drivers"></div>
   </div>
   <div class="fig"><svg id="chart" role="img" aria-label="Net change in population harm by share of new vapers who are smokers switching completely"></svg></div>
   <p class="cap" id="chartcap"></p>
@@ -172,14 +251,22 @@ a{color:var(--ink)}
       <li>Complete switchers move from smoking to vaping; new dual users add vaping to smoking; would-have-quit vapers and never-smokers add vaping harm, and some never-smokers also take up smoking.</li>
       <li>In the simplest case, a 1-point rise in vaping breaks even if smoking falls by at least the vaping/smoking harm ratio; a 1-point fall breaks even if smoking rises by no more than that ratio.</li>
       <li>In a fall, people who stop vaping either stop nicotine, smoke instead (relapse, never switching, or starting), keep smoking if they were dual users, or switch to another nicotine product.</li>
+      <li>Uncertainty: harm scores and the size of the change are drawn from triangular distributions (low, most likely, high), linked across harms by a Gaussian copula. These are judgements and are not updated by data.</li>
+      <li>The shares are Bayesian. Your values set the centre of a Dirichlet prior (the mix of new vapers, or where people who stop vaping go) or a beta prior (would otherwise still smoke; never-smokers who go on to smoke), and prior strength sets its spread. Counts you enter update it by conjugate updating.</li>
+      <li>The £ figure: change in prevalence of each group × adult population × cost to society of one smoker × that group's cost-to-society score relative to smoking. Other nicotine products are scored at the harm set for them. It uses only the cost-to-society scores, while the headline uses all five weighted harms.</li>
+      <li>The tool propagates everything by Monte Carlo simulation (5,000 draws) to give the probability of net benefit and a 95% interval. The headline figure uses the most likely values, or the posterior means when you enter evidence.</li>
     </ul>
   </div>
   <div>
     <h2>Main limitations</h2>
     <ul>
       <li>A steady-state comparison, not a forecast: deaths follow decades of use, and quitting and relapse are not modelled.</li>
+      <li>It assumes that the causal links seen in the past will hold in the future: for example, how vaping affects quitting and taking up smoking, and how use of each product leads to harm. Changes in products, regulation or social norms could alter these.</li>
       <li>Scores are judgements: the tool makes them explicit rather than settling them.</li>
       <li>Ignores harm to others, intensity of use and differences between products.</li>
+      <li>The probability of net benefit is only as good as the ranges and priors behind it, which are judgements too. Prevalence, the adult population, the weights and the harm of other nicotine products are held fixed.</li>
+      <li>The £ figure is a steady-state annual cost; most of it arises years after the change in use, and it is not discounted.</li>
+      <li>Evidence counts are treated as random samples of the relevant group; real surveys carry design effects and biases that would widen the intervals.</li>
       <li>Prevalence defaults are rounded; check <a href="https://smokinginengland.info/">smokinginengland.info</a> for the latest figures.</li>
     </ul>
   </div>
@@ -187,67 +274,119 @@ a{color:var(--ink)}
 
 <footer class="band"><div class="wrap">
 <p>Unlocking Behaviour Change CIC &middot; <a href="https://www.unlockingbehaviourchange.com">unlockingbehaviourchange.com</a> &middot; Contact: <a href="mailto:robert@unlockingbehaviourchange.com">robert@unlockingbehaviourchange.com</a></p>
-<p>Version 2, November 2026. Not peer reviewed. The harm scores and presets are illustrative judgements, not estimates.</p>
+<p>Version 2 (power-user version, draft), December 2026. Not peer reviewed. The harm scores, ranges, priors and presets are illustrative judgements, not estimates.</p>
 </div></footer>
 <script>
 {
-const DIMS=[["death","Early death"],["ill","Chronic ill health"],["add","Addiction"],["cost","Cost"]];
+const DIMS=[["death","Early death"],["ill","Chronic ill health"],["add","Addiction"],["ucost","Cost to the user"],["scost","Cost to society"]];
 const SRC=[["a","Smokers switching completely","Exclusive smoking falls"],["b","Smokers adding vaping","Become dual users"],["c","Would have quit anyway","Vape instead of nothing"],["d","Never-smokers taking up vaping","New nicotine users"]];
 const DST=[["q","Stop using nicotine altogether","Their vaping harm goes"],["sm","Smoke instead","Relapse, never switch, or start smoking"],["du","Dual users who drop vaping","Keep smoking only"],["ot","Switch to another nicotine product","For example nicotine pouches"]];
-const W0={death:50,ill:30,add:10,cost:10},S0={death:100,ill:100,add:100,cost:100};
+const MIX=[["e","Ex-smokers who now only vape","Switchers plus would have quit anyway"],["b","Smokers who also vape","Dual users"],["d","Never-smokers who vape","Including any who go on to smoke"]];
+const FMIX=[["fq","Stopped nicotine",""],["fsm","Smoke instead",""],["fdu","Dual users now only smoking",""],["fot","Another nicotine product",""]];
+const W0={death:50,ill:30,add:10,ucost:5,scost:5},S0={death:100,ill:100,add:100,ucost:100,scost:100};
 const FALL={q:60,sm:20,dsh:10,ot:10,ho:10};
+const EV0={e:"",b:"",d:"",thk:"",thn:"",gk:"",gn:"",fq:"",fsm:"",fdu:"",fot:""};
+const sc=(death,ill,add,ucost,scost)=>({death,ill,add,ucost,scost});
+const U=(dlo,dhi,vlo,vhi)=>({lo:{du:dlo,v:vlo},hi:{du:dhi,v:vhi}});
+// C: cost to society of one smoker, £ a year (ASH May 2026: £44.8bn for England / about 6.2m adults who smoke)
+const UB={...U(sc(70,75,90,80,75),sc(100,100,100,100,100),sc(1,3,50,20,3),sc(20,30,90,50,30)),rho:0.7,dvlo:1,dvhi:3,nMix:50,nTh:20,nG:20,nFall:20,ev:EV0,C:7200,Clo:3000,Chi:9000};
 const PRESETS={
- base:{w:W0,s:S0,du:{death:85,ill:90,add:100,cost:100},v:{death:5,ill:10,add:70,cost:30},ps:9.5,pd:4.3,pv:8.7,N:45,dv:2,a:20,b:33,c:20,d:27,g:10,...FALL},
- thr:{w:W0,s:S0,du:{death:75,ill:80,add:100,cost:100},v:{death:3,ill:5,add:60,cost:25},ps:9.5,pd:4.3,pv:8.7,N:45,dv:2,a:60,b:20,c:10,d:10,g:5,...FALL},
- sceptic:{w:W0,s:S0,du:{death:95,ill:100,add:100,cost:100},v:{death:30,ill:40,add:100,cost:40},ps:9.5,pd:4.3,pv:8.7,N:45,dv:2,a:15,b:25,c:20,d:40,g:30,...FALL},
- ban:{w:W0,s:S0,du:{death:85,ill:90,add:100,cost:100},v:{death:5,ill:10,add:70,cost:30},ps:9.5,pd:4.3,pv:8.7,N:45,dv:-5.2,a:20,b:33,c:20,d:27,g:10,q:65,sm:17,dsh:10,ot:8,ho:10}
+ base:{w:W0,s:S0,du:sc(85,90,100,100,90),v:sc(5,10,70,30,10),ps:9.5,pd:4.3,pv:8.7,N:45,dv:2,a:20,b:33,c:20,d:27,g:10,...FALL,...UB},
+ thr:{w:W0,s:S0,du:sc(75,80,100,100,80),v:sc(3,5,60,25,5),ps:9.5,pd:4.3,pv:8.7,N:45,dv:2,a:60,b:20,c:10,d:10,g:5,...FALL,...UB,...U(sc(60,65,90,80,65),sc(95,100,100,100,100),sc(1,2,40,15,2),sc(10,15,80,40,15))},
+ sceptic:{w:W0,s:S0,du:sc(95,100,100,100,100),v:sc(30,40,100,40,35),ps:9.5,pd:4.3,pv:8.7,N:45,dv:2,a:15,b:25,c:20,d:40,g:30,...FALL,...UB,...U(sc(85,90,95,85,90),sc(100,100,100,100,100),sc(10,15,80,25,15),sc(60,70,100,60,60))},
+ ban:{w:W0,s:S0,du:sc(85,90,100,100,90),v:sc(5,10,70,30,10),ps:9.5,pd:4.3,pv:8.7,N:45,dv:-5.2,a:20,b:33,c:20,d:27,g:10,q:65,sm:17,dsh:10,ot:8,ho:10,...UB,dvlo:-4,dvhi:-6.5,nFall:8}
 };
-const KEYS=["ps","pd","pv","N","dv","a","b","c","d","g","q","sm","ot","ho"];
+const KEYS=["ps","pd","pv","N","dv","a","b","c","d","g","q","sm","ot","ho","rho","nMix","nTh","nG","nFall","C","Clo","Chi"];
+const EVK=Object.keys(EV0);
+const NS=5000;
 const $=id=>document.getElementById(id);
 const clone=o=>JSON.parse(JSON.stringify(o));
 let st;
-try{st=JSON.parse(localStorage.getItem("vnhm3"))}catch(e){st=null}
-if(!st||!st.w)st=clone(PRESETS.base);
-if(st.dsh==null)st.dsh=10;
+try{st=JSON.parse(localStorage.getItem("vnhm5"))}catch(e){st=null}
+if(!st||!st.w||st.w.scost==null)st=clone(PRESETS.base);
+for(const k of Object.keys(PRESETS.base))if(st[k]==null)st[k]=clone(PRESETS.base[k]);
+for(const k of EVK)if(st.ev[k]==null)st.ev[k]="";
 
 $("harms").innerHTML=DIMS.map(([k,l])=>`<tr><td>${l}</td>`+["w","s","du","v"].map(g=>`<td><input type="number" id="${g}_${k}" min="0" max="100" step="1" aria-label="${l} ${g}"></td>`).join("")+`</tr>`).join("");
+$("ranges").innerHTML=DIMS.map(([k,l])=>`<tr><td>${l}</td>`+[["lo","du","dual use low"],["hi","du","dual use high"],["lo","v","vaping low"],["hi","v","vaping high"]].map(([b,g,t])=>`<td><input type="number" id="${b}_${g}_${k}" min="0" max="100" step="1" aria-label="${l} ${t}"></td>`).join("")+`</tr>`).join("");
 $("prev").innerHTML=[["ps","Exclusive smoking","% of adults"],["pd","Dual use (smoke and vape)","% of adults"],["pv","Exclusive vaping","% of adults"],["N","Adult population","millions, approximate"]].map(([k,l,s])=>`<div class="row"><label for="${k}">${l}<small>${s}</small></label><input type="number" id="${k}" min="0" max="${k==="N"?100:60}" step="0.1"></div>`).join("");
 const rowsHTML=list=>list.map(([k,l,s])=>`<div class="row"><label for="${k==="du"?"dsh":k}">${l}<small>${s}</small></label><input type="number" id="${k==="du"?"dsh":k}" min="0" max="100" step="1"></div>`).join("");
 $("src").innerHTML=rowsHTML(SRC);$("dst").innerHTML=rowsHTML(DST);
+const evRows=list=>list.map(([k,l,s])=>`<tr><td>${l}${s?`<small>${s}</small>`:""}</td><td id="pr_${k}"></td><td><input type="number" id="ev_${k}" min="0" step="1" placeholder="–" aria-label="${l}: count"></td><td id="po_${k}"></td></tr>`).join("");
+$("mixrows").innerHTML=evRows(MIX);$("fallrows").innerHTML=evRows(FMIX);
 
 const num=(v,d)=>{const x=parseFloat(v);return isFinite(x)?Math.max(0,x):d};
+const sgn=(v,d)=>{const x=parseFloat(v);return isFinite(x)?Math.max(-20,Math.min(20,x)):d};
 function fill(){
- for(const [k] of DIMS)for(const g of ["w","s","du","v"])$(`${g}_${k}`).value=st[g][k];
+ for(const [k] of DIMS){for(const g of ["w","s","du","v"])$(`${g}_${k}`).value=st[g][k];for(const b of ["lo","hi"])for(const g of ["du","v"])$(`${b}_${g}_${k}`).value=st[b][g][k]}
  for(const k of KEYS)$(k).value=st[k];
- $("dsh").value=st.dsh;
+ $("dsh").value=st.dsh;$("dvlo").value=st.dvlo;$("dvhi").value=st.dvhi;
+ for(const k of EVK)$("ev_"+k).value=st.ev[k];
 }
 function read(){
- for(const [k] of DIMS)for(const g of ["w","s","du","v"])st[g][k]=Math.min(100,num($(`${g}_${k}`).value,0));
- for(const k of KEYS)st[k]=k==="dv"?(isFinite(parseFloat($(k).value))?Math.max(-20,Math.min(20,parseFloat($(k).value))):0):num($(k).value,0);
- st.dsh=num($("dsh").value,0);st.g=Math.min(100,st.g);st.ho=Math.min(100,st.ho);
+ for(const [k] of DIMS){
+  for(const g of ["w","s","du","v"])st[g][k]=Math.min(100,num($(`${g}_${k}`).value,0));
+  for(const b of ["lo","hi"])for(const g of ["du","v"])st[b][g][k]=Math.min(100,num($(`${b}_${g}_${k}`).value,st[g][k]));
+ }
+ for(const k of KEYS)st[k]=k==="dv"?sgn($(k).value,0):num($(k).value,0);
+ st.dvlo=sgn($("dvlo").value,st.dv);st.dvhi=sgn($("dvhi").value,st.dv);
+ st.dsh=num($("dsh").value,0);st.g=Math.min(100,st.g);st.ho=Math.min(100,st.ho);st.rho=Math.min(1,st.rho);
+ for(const k of EVK)st.ev[k]=$("ev_"+k).value.trim();
 }
 function H(g){const w=st.w;let sw=0,t=0;for(const [k] of DIMS){sw+=w[k];t+=w[k]*st[g][k]}return sw?t/sw:0}
+
+// Bayesian priors: centred on the user's shares, strength = equivalent number of people; evidence counts are added (conjugate updating)
+const cnt=s=>{const x=parseFloat(s);return isFinite(x)&&x>0?x:0};
+function priors(){
+ const tot=st.a+st.b+st.c+st.d||1,a=st.a/tot,b=st.b/tot,c=st.c/tot,d=st.d/tot,e=a+c,th=e>0?a/e:0,g=st.g/100;
+ const thk=cnt(st.ev.thk),thn=Math.max(thk,cnt(st.ev.thn)),gk=cnt(st.ev.gk),gn=Math.max(gk,cnt(st.ev.gn));
+ const ft=st.q+st.sm+st.dsh+st.ot||1,f=[st.q/ft,st.sm/ft,st.dsh/ft,st.ot/ft];
+ return {
+  mixA:[st.nMix*e+cnt(st.ev.e),st.nMix*b+cnt(st.ev.b),st.nMix*d+cnt(st.ev.d)],
+  thA:[st.nTh*th+thk,st.nTh*(1-th)+thn-thk],
+  gA:[st.nG*g+gk,st.nG*(1-g)+gn-gk],
+  fA:[0,1,2,3].map(i=>st.nFall*f[i]+cnt(st.ev[["fq","fsm","fdu","fot"][i]])),
+  prior:{e,b,d,th,g,f},
+  evRise:["e","b","d","thn","gn"].some(k=>cnt(st.ev[k])>0)||thk>0||gk>0,
+  evFall:["fq","fsm","fdu","fot"].some(k=>cnt(st.ev[k])>0)
+ };
+}
+const dmean=(A,fb)=>{const s=A.reduce((x,y)=>x+y,0);return s>0?A.map(x=>x/s):fb};
+function eff(){
+ const p=priors(),[e,b,d]=dmean(p.mixA,[p.prior.e,p.prior.b,p.prior.d]),[th]=dmean(p.thA,[p.prior.th]),[g]=dmean(p.gA,[p.prior.g]),f=dmean(p.fA,p.prior.f);
+ return {a:th*e,b,c:(1-th)*e,d,g,q:f[0],sm:f[1],du:f[2],ot:f[3],p};
+}
+let E=eff();
+
 // per unit change in vaping: harm change as a function of x (switcher share for rises, smoking-instead share for falls)
-function rise(Hs,Hd,Hv){
- const tot=st.a+st.b+st.c+st.d||1,a=st.a/tot,b=st.b/tot,c=st.c/tot,d=st.d/tot,g=st.g/100,rest=b+c+d;
+function rise(P,Hs,Hd,Hv){
+ const {a,b,c,d,g}=P,rest=b+c+d;
  const K=rest?(b*(Hd-Hs)+c*Hv+d*((1-g)*Hv+g*Hd))/rest:0;
  const per=x=>x*(Hv-Hs)+(1-x)*K;
  const be=K<=0?0:(K+Hs-Hv>0?K/(K+Hs-Hv):null);
  return {x:a,a,b,c,d,g,per,be};
 }
-function fall(Hs,Hd,Hv,Ho){
- const tot=st.q+st.sm+st.dsh+st.ot||1,q=st.q/tot,sm=st.sm/tot,du=st.dsh/tot,ot=st.ot/tot,rest=q+du+ot;
+function fall(P,Hs,Hd,Hv,Ho){
+ const {q,sm,du,ot}=P,rest=q+du+ot;
  const K=rest?(q*(-Hv)+du*(Hs-Hd)+ot*(Ho-Hv))/rest:0;
  const per=x=>x*(Hs-Hv)+(1-x)*K;
  // benefit while per(x)<0; break-even = highest smoking-instead share without net harm
  const be=K>=0?null:(Hs-Hv-K>0?Math.min(1,-K/(Hs-Hv-K)):1);
  return {x:sm,q,sm,du,ot,per,be};
 }
+// change in prevalence (percentage points) of smoking, dual use, vaping and other products
+function dprev(P,up,D){return up?[-(P.a+P.b)*D,(P.b+P.d*P.g)*D,(P.a+P.c+P.d*(1-P.g))*D,0]:[(P.sm+P.du)*D,-P.du*D,-(P.q+P.sm+P.ot)*D,P.ot*D]}
+// change in cost to society, £ a year: each group's cost-to-society score relative to smoking, times £ per smoker
+function money(dp,N,C,scd,scv){const ss=st.s.scost;if(!(ss>0))return 0;return N/100*C*(dp[0]+dp[1]*scd/ss+dp[2]*scv/ss+dp[3]*st.ho/100)}
+const gbp=x=>{const ax=Math.abs(x);return (x<0?"−":"+")+"£"+(ax>=1e9?(ax/1e9).toFixed(2)+"bn":ax>=1e6?Math.round(ax/1e6).toLocaleString("en-GB")+"m":ax>=1e3?Math.round(ax/1e3)+"k":Math.round(ax))};
 const fmt=x=>{const ax=Math.abs(x);return ax>=1e6?(x/1e6).toFixed(2)+"m":ax>=1e3?Math.round(x/1e3).toLocaleString("en-GB")+"k":Math.round(x).toLocaleString("en-GB")};
+const sg=x=>(x<0?"−":"+")+fmt(Math.abs(x));
 const pct=x=>x==null?"none":x===0?"any share":(x*100<1&&x>0?"<1":Math.round(x*100))+"%";
+const pc=x=>(x>0&&x<.01?"<1":Math.round(x*100))+"%";
+const pp=p=>p>.995?">99%":p<.005?"<1%":Math.round(p*100)+"%";
 function calc(hvOverride){
  const Hs=H("s")||1,Hd=H("du"),Hv=hvOverride??H("v"),Ho=Hs*st.ho/100,up=st.dv>=0,D=Math.abs(st.dv),N=st.N*1e6;
- const m=up?rise(Hs,Hd,Hv):fall(Hs,Hd,Hv,Ho);
+ const m=up?rise(E,Hs,Hd,Hv):fall(E,Hs,Hd,Hv,Ho);
  const scale=N*D/100/100;
  return {Hs,Hd,Hv,Ho,up,D,N,m,net:m.per(m.x)*scale,scale};
 }
@@ -271,21 +410,113 @@ function draw(){
  o+=`<circle cx="${x(m.x)}" cy="${y(yc)}" r="7" fill="${yc<0?"var(--em)":"var(--rose)"}" stroke="var(--bg)" stroke-width="2"/><text x="${x(m.x)+(right?-10:10)}" y="${y(yc)+(yc<0?-12:22)}" text-anchor="${right?"end":"start"}">your scenario</text>`;
  s.innerHTML=o;
 }
-const ro=new ResizeObserver(draw);ro.observe($("chart"));
+
+// ---------- Uncertainty: Monte Carlo over priors/posteriors ----------
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
+const Phi=z=>.5*(1+erf(z/Math.SQRT2));
+const tri=(u,a,c,b)=>{if(b<=a)return c;const F=(c-a)/(b-a);return u<F?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c))};
+const qt=(s,p)=>s[Math.min(s.length-1,Math.max(0,Math.round(p*(s.length-1))))];
+const sorted=a=>Float64Array.from(a).sort();
+function simulate(){
+ const R=mulberry(20261203);
+ const nrm=()=>{let u=0;while(u===0)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R())};
+ const gam=k=>{if(!(k>0))return 0;if(k<1){let u=0;while(u===0)u=R();return gam(k+1)*Math.pow(u,1/k)}const d=k-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{x=nrm();v=1+c*x}while(v<=0);v=v*v*v;const u=R();if(u<1-.0331*x*x*x*x)return d*v;if(Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v}};
+ const dir=(A,fb)=>{const g=A.map(gam),s=g.reduce((x,y)=>x+y,0);return s>0?g.map(x=>x/s):fb};
+ const beta=(A,fb)=>dir(A,[fb,1-fb])[0];
+ const Hs=H("s")||1,Ho=Hs*st.ho/100,up=st.dv>=0,N=st.N*1e6,sr=Math.sqrt(st.rho),sr1=Math.sqrt(1-st.rho),p=E.p;
+ const ws=DIMS.reduce((t,[k])=>t+st.w[k],0)||1;
+ const rg={};for(const g of ["du","v"])rg[g]=DIMS.map(([k])=>{const m=st[g][k];return [Math.min(st.lo[g][k],m),m,Math.max(st.hi[g][k],m),st.w[k],k]});
+ const Cm=st.C,Ca=Math.min(st.Clo,st.Chi,Cm),Cb=Math.max(st.Clo,st.Chi,Cm);
+ let lo=Math.min(st.dvlo,st.dvhi),hi=Math.max(st.dvlo,st.dvhi);
+ if(up){lo=Math.max(0,lo);hi=Math.max(0,hi)}else{lo=Math.min(0,lo);hi=Math.min(0,hi)}
+ const md=Math.min(hi,Math.max(lo,st.dv));
+ const F=()=>new Float64Array(NS),o={net:F(),be:F(),x:F(),hv:F(),hd:F(),D:F(),s1:F(),s2:F(),s3:F(),s4:F(),g:F(),th:F(),gbp:F(),up};
+ const fbm=[p.prior.e,p.prior.b,p.prior.d];
+ for(let i=0;i<NS;i++){
+  const Hp={},SC={};
+  for(const g of ["du","v"]){const z0=nrm();let t=0;for(const [a,c,b,w,k] of rg[g]){const x=tri(Phi(sr*z0+sr1*nrm()),a,c,b);t+=w*x;if(k==="scost")SC[g]=x}Hp[g]=t/ws}
+  const C=tri(R(),Ca,Cm,Cb);
+  let P;
+  const D=Math.abs(tri(R(),lo,md,hi));
+  let m;
+  if(up){
+   const [e,b,d]=dir(p.mixA,fbm),th=beta(p.thA,p.prior.th),g=beta(p.gA,p.prior.g);
+   P={a:th*e,b,c:(1-th)*e,d,g};m=rise(P,Hs,Hp.du,Hp.v);
+   o.s1[i]=e;o.s2[i]=b;o.s3[i]=d;o.s4[i]=th*e;o.th[i]=th;o.g[i]=g;
+  }else{
+   const f=dir(p.fA,p.prior.f);
+   P={q:f[0],sm:f[1],du:f[2],ot:f[3]};m=fall(P,Hs,Hp.du,Hp.v,Ho);
+   o.s1[i]=f[0];o.s2[i]=f[1];o.s3[i]=f[2];o.s4[i]=f[3];
+  }
+  o.net[i]=m.per(m.x)*N*D/1e4;o.be[i]=m.be==null?(up?Infinity:-Infinity):m.be;o.x[i]=m.x;o.hv[i]=Hp.v/Hs;o.hd[i]=Hp.du/Hs;o.D[i]=D;
+  o.gbp[i]=money(dprev(P,up,D),N,C,SC.du,SC.v);
+ }
+ return o;
+}
+function ranks(a){const n=a.length,idx=Array.from({length:n},(_,i)=>i).sort((i,j)=>a[i]-a[j]),r=new Float64Array(n);let i=0;while(i<n){let j=i;while(j+1<n&&a[idx[j+1]]===a[idx[i]])j++;const v=(i+j)/2;for(let k=i;k<=j;k++)r[idx[k]]=v;i=j+1}return r}
+function corr(x,y){const n=x.length;let mx=0,my=0;for(let i=0;i<n;i++){mx+=x[i];my+=y[i]}mx/=n;my/=n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){const dx=x[i]-mx,dy=y[i]-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy}return sxx>1e-12&&syy>1e-12?sxy/Math.sqrt(sxx*syy):null}
+const summ=a=>{let m=0;for(const v of a)m+=v;m/=a.length;const s=sorted(a);return `${pc(m)} (${pc(qt(s,.025))}–${pc(qt(s,.975))})`};
+const bel=(v,up)=>v===Infinity?"never":v===-Infinity?"none":(!up&&v>=1?"all":pc(v));
+let S=null,simT=0,lastNet=0;
+function renderSim(){
+ const o=simulate(),sn=sorted(o.net);S={o,sn};
+ const pb=o.net.reduce((t,v)=>t+(v<0),0)/NS,hasEv=o.up?E.p.evRise:E.p.evFall;
+ $("up").textContent=pp(pb);
+ $("uci").textContent=`${sg(qt(sn,.025))} to ${sg(qt(sn,.975))}`;
+ $("ube").textContent=`${bel(qt(sorted(o.be),.5),o.up)} vs ${pc(qt(sorted(o.x),.5))}`;
+ $("ubel").textContent=o.up?"median break-even vs median share of new vapers who are switching smokers":"median most who can smoke instead vs median share who do";
+ const sgp=sorted(o.gbp),ps=o.gbp.reduce((t,v)=>t+(v<0),0)/NS;
+ $("mci").textContent=`Allowing for your uncertainty: 95% interval ${gbp(qt(sgp,.025))} to ${gbp(qt(sgp,.975))} a year; probability of a saving ${pp(ps)}.`;
+ $("vprob").textContent=`Probability of net benefit, allowing for your uncertainty: ${pp(pb)}.`;
+ $("histcap").textContent=`${NS.toLocaleString("en-GB")} simulations, each drawing every uncertain input at once. Green bars show draws with a net benefit, red bars net harm. Median ${sg(qt(sn,.5))}. The triangle marks the headline figure, which uses the most likely values${hasEv?" updated with your evidence":""}.`;
+ if(o.up){
+  $("po_e").textContent=summ(o.s1);$("po_b").textContent=summ(o.s2);$("po_d").textContent=summ(o.s3);
+  $("po_th").textContent=`Your value: ${pc(E.p.prior.th)}. ${E.p.thA[0]+E.p.thA[1]>st.nTh?"Updated":"Prior"}: ${summ(o.th)}.`;
+  $("po_g").textContent=`Your value: ${pc(E.p.prior.g)}. ${E.p.gA[0]+E.p.gA[1]>st.nG?"Updated":"Prior"}: ${summ(o.g)}.`;
+ }else{["fq","fsm","fdu","fot"].forEach((k,i)=>$("po_"+k).textContent=summ(o["s"+(i+1)]))}
+ const ry=ranks(o.net);
+ const list=o.up?[["Harm per vaper",o.hv],["Harm per dual user",o.hd],["New vapers who are switching smokers",o.s4],["Ex-smoker vapers who would otherwise still smoke",o.th],["New vapers who are dual users",o.s2],["New vapers who are never-smokers",o.s3],["Never-smokers who go on to smoke",o.g],["Size of the change",o.D]]
+  :[["Harm per vaper",o.hv],["Harm per dual user",o.hd],["Stop nicotine altogether",o.s1],["Smoke instead",o.s2],["Dual users who drop vaping",o.s3],["Switch to another product",o.s4],["Size of the change",o.D]];
+ const rs=list.map(([l,a])=>[l,corr(ranks(a),ry)]).sort((x,y)=>(y[1]==null?-1:Math.abs(y[1]))-(x[1]==null?-1:Math.abs(x[1])));
+ $("drivers").innerHTML=rs.map(([l,r])=>`<div class="bar drv"><span>${l}</span><div class="track ctr">${r==null?"":`<div class="fill" style="position:absolute;left:${r<0?50+r*50:50}%;width:${Math.abs(r)*50}%;background:${r>0?"var(--rose)":"var(--em)"}"></div>`}</div><span class="v">${r==null?"fixed":(r>0?"+":"−")+Math.abs(r).toFixed(2)}</span></div>`).join("");
+ drawHist();
+}
+function drawHist(){
+ const s=$("hist"),W=s.clientWidth,Ht=s.clientHeight;if(!W||!S)return;
+ const v=S.sn;let a=Math.min(qt(v,.005),0,lastNet),b=Math.max(qt(v,.995),0,lastNet);if(b-a<1){a-=1;b+=1}
+ const pad=(b-a)*.04;a-=pad;b+=pad;
+ const nb=W<520?24:40,bw=(b-a)/nb,cn=new Array(nb).fill(0);
+ for(const x of v){let i=Math.floor((x-a)/bw);cn[i<0?0:i>=nb?nb-1:i]++}
+ const mx=Math.max(...cn)||1,L=12,R=12,T=28,B=50,X=t=>L+(t-a)/(b-a)*(W-L-R),y0=Ht-B,Y=c=>T+(1-c/mx)*(y0-T);
+ let o="";
+ for(let i=0;i<nb;i++){const x0=a+i*bw,c=cn[i];if(!c)continue;o+=`<rect x="${X(x0)+.5}" y="${Y(c)}" width="${Math.max(1,X(x0+bw)-X(x0)-1)}" height="${y0-Y(c)}" fill="${x0+bw/2<0?"var(--em)":"var(--rose)"}"/>`}
+ o+=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="var(--ink)"/><line x1="${X(0)}" x2="${X(0)}" y1="${T-8}" y2="${y0+5}" stroke="var(--ink)"/><text x="${X(0)}" y="${y0+20}" text-anchor="middle">0</text>`;
+ if(X(0)-L>60)o+=`<text x="${L}" y="${y0+20}">${sg(a)}</text>`;
+ if(W-R-X(0)>60)o+=`<text x="${W-R}" y="${y0+20}" text-anchor="end">${sg(b)}</text>`;
+ const md=qt(v,.5);o+=`<line x1="${X(md)}" x2="${X(md)}" y1="${T-8}" y2="${y0}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${X(md)}" y="${T-12}" text-anchor="middle">median</text>`;
+ o+=`<path d="M${X(lastNet)} ${y0+1} l-6 11 h12z" fill="var(--ink)"/>`;
+ o+=`<text x="${L}" y="${Ht-6}" style="fill:var(--em)">← net benefit</text><text x="${W-R}" y="${Ht-6}" text-anchor="end" style="fill:var(--rose)">net harm →</text>`;
+ s.innerHTML=o;
+}
+const ro=new ResizeObserver(()=>{draw();drawHist()});ro.observe($("chart"));ro.observe($("hist"));
 
 function render(){
- read();try{localStorage.setItem("vnhm3",JSON.stringify(st))}catch(e){}
- const c=calc(),m=c.m,{Hs,Hd,Hv,Ho,N,D}=c,net=c.net,good=net<0;
- $("riseBox").hidden=!c.up;$("fallBox").hidden=c.up;
+ read();try{localStorage.setItem("vnhm4",JSON.stringify(st))}catch(e){}
+ E=eff();
+ const c=calc(),m=c.m,{Hs,Hd,Hv,Ho,N,D}=c,net=c.net,good=net<0;lastNet=net;
+ const hasEv=c.up?E.p.evRise:E.p.evFall;
+ $("riseBox").hidden=!c.up;$("fallBox").hidden=c.up;$("riseEv").hidden=!c.up;$("fallEv").hidden=c.up;
  const base={s:N*st.ps/100*Hs/100,d:N*st.pd/100*Hd/100,v:N*st.pv/100*Hv/100,o:0};
- let ps2,pd2,pv2,po2=0,dS;
- if(c.up){ps2=st.ps-(m.a+m.b)*D;pd2=st.pd+(m.b+m.d*m.g)*D;pv2=st.pv+(m.a+m.c+m.d*(1-m.g))*D;dS=-(m.a-m.d*m.g)*D}
- else{ps2=st.ps+(m.sm+m.du)*D;pd2=st.pd-m.du*D;pv2=st.pv-(m.q+m.sm+m.ot)*D;po2=m.ot*D;dS=m.sm*D}
+ const dp=dprev(m,c.up,D),ps2=st.ps+dp[0],pd2=st.pd+dp[1],pv2=st.pv+dp[2],po2=dp[3],dS=c.up?-(m.a-m.d*m.g)*D:m.sm*D;
+ const gb=money(dp,N,st.C,st.du.scost,st.v.scost);
+ $("mbig").textContent=gbp(gb)+" a year";
+ $("mtext").textContent=`change in the cost to society (care, lost productivity, fires, waste), at £${Math.round(st.C).toLocaleString("en-GB")} a year per smoker. ${gb<0?"A saving.":"An extra cost."}`;
  const scen={s:N*ps2/100*Hs/100,d:N*pd2/100*Hd/100,v:N*pv2/100*Hv/100,o:N*po2/100*Ho/100};
  $("verdict").className="verdict"+(good?"":" bad");
  $("vbig").textContent=(good?"−":"+")+fmt(Math.abs(net));
- $("vtext").textContent=c.up?`smoking-equivalents: net ${good?"benefit":"harm"} if vaping rises by ${D} points and ${pct(m.a)} of new vapers are smokers switching completely. Any smoking ${dS>0?"rises":"falls"} by ${Math.abs(dS).toFixed(2)} points.`
-  :`smoking-equivalents: net ${good?"benefit":"harm"} if vaping falls by ${D} points and ${pct(m.sm)} of people who stop vaping smoke instead. Any smoking rises by ${dS.toFixed(2)} points.`;
+ $("vtext").textContent=(c.up?`smoking-equivalents: net ${good?"benefit":"harm"} if vaping rises by ${D} points and ${pct(m.a)} of new vapers are smokers switching completely. Any smoking ${dS>0?"rises":"falls"} by ${Math.abs(dS).toFixed(2)} points.`
+  :`smoking-equivalents: net ${good?"benefit":"harm"} if vaping falls by ${D} points and ${pct(m.sm)} of people who stop vaping smoke instead. Any smoking rises by ${dS.toFixed(2)} points.`)+(hasEv?" Shares are updated with your evidence.":"");
  $("kv").textContent=Math.round(Hv/Hs*100)+"%";
  $("kd").textContent=Math.round(Hd/Hs*100)+"%";
  $("kbl").textContent=c.up?"break-even share of new vapers who must be switching smokers":"most of those who stop vaping who can smoke instead before there is net harm";
@@ -297,7 +528,7 @@ function render(){
  const rows=[["Smoking",base.s,scen.s,"var(--smk)"],["Dual use",base.d,scen.d,"var(--rose)"],["Vaping",base.v,scen.v,"var(--em)"]];
  if(!c.up)rows.push(["Other nicotine",0,scen.o,"var(--mute)"]);
  rows.push(["Total",tot0,tot1,"var(--ink)"]);
- $("bars").innerHTML=`<h2>Population harm, now and after the ${c.up?"rise":"fall"}</h2><p class="hint">Smoking-equivalents. Upper bar now, lower bar in your scenario.</p>`+rows.map(([l,b,s,col])=>`<div class="bar"><span>${l}</span><div><div class="track"><div class="fill" style="width:${Math.max(0,b)/mx*100}%;background:${col};opacity:.45"></div></div><div class="track" style="margin-top:3px"><div class="fill" style="width:${Math.max(0,s)/mx*100}%;background:${col}"></div></div></div><span class="v">${fmt(b)}<br>${fmt(s)}</span></div>`).join("");
+ $("bars").innerHTML=`<h2>Population harm, now and after the ${c.up?"rise":"fall"}</h2><p class="hint">Smoking-equivalents, using the most likely values. Upper bar now, lower bar in your scenario.</p>`+rows.map(([l,b,s,col])=>`<div class="bar"><span>${l}</span><div><div class="track"><div class="fill" style="width:${Math.max(0,b)/mx*100}%;background:${col};opacity:.45"></div></div><div class="track" style="margin-top:3px"><div class="fill" style="width:${Math.max(0,s)/mx*100}%;background:${col}"></div></div></div><span class="v">${fmt(b)}<br>${fmt(s)}</span></div>`).join("");
  const t1=st.a+st.b+st.c+st.d;$("srcwarn").hidden=t1>0&&Math.abs(t1-100)<0.5;$("srcwarn").textContent=t1>0?`Shares total ${Math.round(t1)}%, so they have been rescaled to 100%.`:"Enter at least one share.";
  const t2=st.q+st.sm+st.dsh+st.ot;let w2=t2>0?(Math.abs(t2-100)<0.5?"":`Shares total ${Math.round(t2)}%, so they have been rescaled to 100%.`):"Enter at least one share.";
  if(!c.up&&(pv2<0||pd2<0))w2+=(w2?" ":"")+"The fall is larger than current vaping allows for these shares.";
@@ -305,12 +536,21 @@ function render(){
  $("sensh").textContent=c.up?"Break-even switcher share":"Most who can smoke instead";
  $("senshint").textContent=c.up?"Break-even share of switching smokers among new vapers, with your other settings held fixed and vaping's per-user harm set to each level.":"Highest share of people who stop vaping who can smoke instead without net harm, with your other settings held fixed and vaping's per-user harm set to each level.";
  $("sens").innerHTML=[2,5,10,20,40,60,80].map(r=>{const cc=calc(Hs*r/100),mm=cc.m,n=cc.net;const b=mm.be==null?(cc.up?"never":"none"):(!cc.up&&mm.be>=1?"all":pct(mm.be));return `<tr><td>${r}%</td><td>${b}</td><td style="color:${n<0?"var(--em)":"var(--rose)"}">${n<0?"−":"+"}${fmt(Math.abs(n))}</td></tr>`}).join("");
+ // prior shares shown beside the evidence inputs
+ const P=E.p.prior;$("pr_e").textContent=pc(P.e);$("pr_b").textContent=pc(P.b);$("pr_d").textContent=pc(P.d);
+ ["fq","fsm","fdu","fot"].forEach((k,i)=>$("pr_"+k).textContent=pc(P.f[i]));
+ const dvw=c.up?(Math.min(st.dvlo,st.dvhi)<0):(Math.max(st.dvlo,st.dvhi)>0);
+ $("dvwarn").hidden=!dvw;$("dvwarn").textContent=c.up?"The range crosses zero; only rises are simulated, so values below 0 are treated as 0.":"The range crosses zero; only falls are simulated, so values above 0 are treated as 0.";
+ const kw=(cnt(st.ev.thk)>cnt(st.ev.thn)&&cnt(st.ev.thn)>0)||(cnt(st.ev.gk)>cnt(st.ev.gn)&&cnt(st.ev.gn)>0);
+ $("evwarn").hidden=!kw;$("evwarn").textContent="A count is larger than its total, so the total has been set equal to it.";
  draw();
+ clearTimeout(simT);simT=setTimeout(renderSim,80);
 }
 document.querySelector("main").addEventListener("input",render);
 document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{st=clone(PRESETS[b.dataset.p]);fill();render()}));
 fill();render();
 }
+
 </script>
 </body>
 </html>
